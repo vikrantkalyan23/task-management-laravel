@@ -1,0 +1,224 @@
+{
+  "info": {
+    "_postman_id": "d6263aab-e489-4cc7-849f-259235c75f08",
+    "name": "Task & Project Management API",
+    "description": "Smoke-test authentication, role-scoped reads, project and task management, and status transitions. Use the local seeded accounts from README.md.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Authentication",
+      "item": [
+        {
+          "name": "Admin login",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Login succeeds', () => pm.response.to.have.status(200));",
+                  "const result = pm.response.json();",
+                  "pm.collectionVariables.set('token', result.data.token);",
+                  "pm.collectionVariables.set('admin_id', result.data.user.id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Accept", "value": "application/json"}, {"key": "Content-Type", "value": "application/json"}],
+            "body": {"mode": "raw", "raw": "{\"email\":\"admin@example.test\",\"password\":\"Password123!\"}", "options": {"raw": {"language": "json"}}},
+            "url": "{{base_url}}/auth/login"
+          }
+        },
+        {
+          "name": "Current user",
+          "request": {
+            "auth": {"type": "bearer", "bearer": [{"key": "token", "value": "{{token}}", "type": "string"}]},
+            "method": "GET",
+            "header": [{"key": "Accept", "value": "application/json"}],
+            "url": "{{base_url}}/me"
+          }
+        },
+        {
+          "name": "User login",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Login succeeds', () => pm.response.to.have.status(200));",
+                  "const result = pm.response.json();",
+                  "pm.collectionVariables.set('user_token', result.data.token);",
+                  "pm.collectionVariables.set('assigned_user_id', result.data.user.id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{"key": "Accept", "value": "application/json"}, {"key": "Content-Type", "value": "application/json"}],
+            "body": {"mode": "raw", "raw": "{\"email\":\"user@example.test\",\"password\":\"Password123!\"}", "options": {"raw": {"language": "json"}}},
+            "url": "{{base_url}}/auth/login"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Projects",
+      "item": [
+        {
+          "name": "List permitted projects",
+          "request": {
+            "auth": {"type": "bearer", "bearer": [{"key": "token", "value": "{{token}}", "type": "string"}]},
+            "method": "GET",
+            "header": [{"key": "Accept", "value": "application/json"}],
+            "url": "{{base_url}}/projects"
+          }
+        },
+        {
+          "name": "Create project (Admin)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Project created', () => pm.response.to.have.status(201));",
+                  "pm.collectionVariables.set('project_id', pm.response.json().data.id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {"type": "bearer", "bearer": [{"key": "token", "value": "{{token}}", "type": "string"}]},
+            "method": "POST",
+            "header": [{"key": "Accept", "value": "application/json"}, {"key": "Content-Type", "value": "application/json"}],
+            "body": {"mode": "raw", "raw": "{\"name\":\"{{project_name}}\",\"description\":\"API demo project\",\"start_date\":\"2026-12-09\",\"end_date\":\"2027-01-09\"}", "options": {"raw": {"language": "json"}}},
+            "url": "{{base_url}}/projects"
+          }
+        },
+        {
+          "name": "Project details",
+          "request": {
+            "auth": {"type": "bearer", "bearer": [{"key": "token", "value": "{{token}}", "type": "string"}]},
+            "method": "GET",
+            "header": [{"key": "Accept", "value": "application/json"}],
+            "url": "{{base_url}}/projects/{{project_id}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Tasks",
+      "item": [
+        {
+          "name": "List visible tasks",
+          "request": {
+            "auth": {"type": "bearer", "bearer": [{"key": "token", "value": "{{token}}", "type": "string"}]},
+            "method": "GET",
+            "header": [{"key": "Accept", "value": "application/json"}],
+            "url": "{{base_url}}/tasks"
+          }
+        },
+        {
+          "name": "List assignable users (Admin)",
+          "request": {
+            "auth": {"type": "bearer", "bearer": [{"key": "token", "value": "{{token}}", "type": "string"}]},
+            "method": "GET",
+            "header": [{"key": "Accept", "value": "application/json"}],
+            "url": "{{base_url}}/users"
+          }
+        },
+        {
+          "name": "Create task (Admin)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Task created', () => pm.response.to.have.status(201));",
+                  "pm.collectionVariables.set('task_id', pm.response.json().data.id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {"type": "bearer", "bearer": [{"key": "token", "value": "{{token}}", "type": "string"}]},
+            "method": "POST",
+            "header": [{"key": "Accept", "value": "application/json"}, {"key": "Content-Type", "value": "application/json"}],
+            "body": {"mode": "raw", "raw": "{\"project_id\":{{project_id}},\"title\":\"Review project brief\",\"description\":\"Created from the Postman collection\",\"priority\":\"HIGH\",\"due_date\":\"2027-01-12 17:00:00\",\"assigned_user_id\":{{assigned_user_id}}}", "options": {"raw": {"language": "json"}}},
+            "url": "{{base_url}}/tasks"
+          }
+        },
+        {
+          "name": "Move task to In Progress",
+          "request": {
+            "auth": {"type": "bearer", "bearer": [{"key": "user_token", "value": "{{user_token}}", "type": "string"}]},
+            "method": "PATCH",
+            "header": [{"key": "Accept", "value": "application/json"}, {"key": "Content-Type", "value": "application/json"}],
+            "body": {"mode": "raw", "raw": "{\"status\":\"IN_PROGRESS\"}", "options": {"raw": {"language": "json"}}},
+            "url": "{{base_url}}/tasks/{{task_id}}/status"
+          }
+        },
+        {
+          "name": "Complete task",
+          "request": {
+            "auth": {"type": "bearer", "bearer": [{"key": "user_token", "value": "{{user_token}}", "type": "string"}]},
+            "method": "PATCH",
+            "header": [{"key": "Accept", "value": "application/json"}, {"key": "Content-Type", "value": "application/json"}],
+            "body": {"mode": "raw", "raw": "{\"status\":\"DONE\"}", "options": {"raw": {"language": "json"}}},
+            "url": "{{base_url}}/tasks/{{task_id}}/status"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Overdue workflow (set task_id to an overdue task)",
+      "item": [
+        {
+          "name": "Close overdue task (Admin)",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.collectionVariables.get('overdue_task_id')) pm.execution.skipRequest();"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {"type": "bearer", "bearer": [{"key": "token", "value": "{{token}}", "type": "string"}]},
+            "method": "POST",
+            "header": [{"key": "Accept", "value": "application/json"}],
+            "url": "{{base_url}}/tasks/{{overdue_task_id}}/close"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Logout",
+      "request": {
+        "auth": {"type": "bearer", "bearer": [{"key": "token", "value": "{{token}}", "type": "string"}]},
+        "method": "POST",
+        "header": [{"key": "Accept", "value": "application/json"}],
+        "url": "{{base_url}}/auth/logout"
+      }
+    }
+  ],
+  "variable": [
+    {"key": "base_url", "value": "http://127.0.0.1:8000/api/v1"},
+    {"key": "token", "value": ""},
+    {"key": "user_token", "value": ""},
+    {"key": "project_name", "value": "Postman demo project"},
+    {"key": "project_id", "value": ""},
+    {"key": "task_id", "value": ""},
+    {"key": "overdue_task_id", "value": ""},
+    {"key": "assigned_user_id", "value": ""}
+  ]
+}
