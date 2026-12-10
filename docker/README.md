@@ -1,5 +1,23 @@
 # Docker deployment with Caddy
 
+If Caddy already runs on the host, preserve it and use the provided override
+instead of publishing ports 80/443 from Docker. This requires Compose 2.24.4+.
+In every shell used for this deployment, run:
+
+```sh
+export COMPOSE_FILE=compose.yaml:compose.host-caddy.yaml
+```
+
+All Compose commands below then use the override automatically. Docker binds only
+127.0.0.1:18081 (frontend) and 127.0.0.1:18082 (API). Verify these ports are free.
+Append `docker/host-caddy-sites.conf` to the host `/etc/caddy/Caddyfile` once,
+validate it using `sudo caddy validate --config /etc/caddy/Caddyfile`, and reload
+using `sudo systemctl reload caddy`. Do not replace existing site definitions.
+The internal container uses `docker/Caddyfile.internal`, without automatic TLS;
+the existing host Caddy manages certificates. The API FastCGI configuration marks
+requests as HTTPS because this endpoint is behind the host TLS proxy.
+Use the same override for updates and teardown; omitting it can cause port conflicts.
+
 Run server commands from the repository root. This deployment serves:
 
 - https://task-management.vikrant.cloud

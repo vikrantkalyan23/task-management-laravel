@@ -1,0 +1,9 @@
+# Docker Compose 2.24.4+ is required for !override.
+# Use with: docker compose -f compose.yaml -f compose.host-caddy.yaml ...
+services:
+  caddy:
+    ports: !override
+      - "127.0.0.1:18081:80"
+      - "127.0.0.1:18082:8080"
+    volumes:
+      - ./docker/Caddyfile.internal:/etc/caddy/Caddyfile:ro

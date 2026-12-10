@@ -1,0 +1,25 @@
+{
+    auto_https off
+    admin off
+}
+
+:80 {
+    encode zstd gzip
+    root * /srv/frontend
+    try_files {path} /index.html
+    file_server
+    log
+}
+
+:8080 {
+    encode zstd gzip
+    root * /var/www/html/public
+    @hidden path /.git/* /.env /.env.*
+    respond @hidden 404
+    php_fastcgi api:9000 {
+        env HTTPS on
+        env SERVER_PORT 443
+    }
+    file_server
+    log
+}
