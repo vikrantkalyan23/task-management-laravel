@@ -1,0 +1,14 @@
+.git
+**/.env
+**/.env.*
+**/vendor
+**/node_modules
+**/.venv
+**/__pycache__
+**/dist
+**/.DS_Store
+laravel/storage/logs/*
+laravel/storage/framework/cache/data/*
+laravel/storage/framework/sessions/*
+laravel/storage/framework/views/*
+laravel/bootstrap/cache/*.php

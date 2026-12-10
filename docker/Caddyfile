@@ -1,0 +1,21 @@
+{
+    email {$ACME_EMAIL}
+}
+
+task-management.vikrant.cloud {
+    encode zstd gzip
+    root * /srv/frontend
+    try_files {path} /index.html
+    file_server
+    log
+}
+
+api.task-management.vikrant.cloud {
+    encode zstd gzip
+    root * /var/www/html/public
+    @hidden path /.git/* /.env /.env.*
+    respond @hidden 404
+    php_fastcgi api:9000
+    file_server
+    log
+}
